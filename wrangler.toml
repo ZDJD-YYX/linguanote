@@ -1,0 +1,17 @@
+name = "linguanote"
+main = "worker/index.ts"
+compatibility_date = "2026-11-16"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+AI_API_BASE = "https://api.deepseek.com/v1"
+AI_MODEL = "deepseek-chat"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "linguanote-db-v2"
+database_id = "1b2f1780-60ef-4287-89c6-47297277a184"

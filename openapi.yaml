@@ -1,0 +1,1016 @@
+openapi: 3.0.3
+info:
+  title: 语笺 LinguaNote API
+  version: 0.1.0
+  description: M1 查阅版接口契约。统一响应结构为 { code, message, data }，code 为 0 表示成功。
+servers:
+  - url: http://localhost:8788
+    description: 本地开发环境
+security:
+  - cookieAuth: []
+paths:
+  /api/auth/login:
+    post:
+      summary: 单密码登录
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+      responses:
+        '200':
+          description: 登录成功，写入 HttpOnly 会话 Cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          description: 连续失败 5 次后锁定 15 分钟
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/auth/logout:
+    post:
+      summary: 退出登录并清除会话
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NullResponse'
+  /api/auth/me:
+    get:
+      summary: 查询当前会话
+      responses:
+        '200':
+          description: 已登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/search:
+    get:
+      summary: 统一搜索词条与语法点
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: lang
+          in: query
+          schema: { type: string, enum: [all, en, ja, ko], default: all }
+        - name: pos
+          in: query
+          schema: { type: string, enum: [all, noun, verb, adj, adv], default: all }
+        - name: exam
+          in: query
+          description: 考纲标签精确匹配，例如 四级、JLPT N5、TOPIK 初级
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string, enum: [all, word, grammar, note], default: all }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: 搜索成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/words/lookup:
+    get:
+      summary: 按词形或读音查询首个词条
+      parameters:
+        - name: term
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: lang
+          in: query
+          schema: { type: string, enum: [all, en, ja, ko], default: all }
+      responses:
+        '200':
+          description: 命中词条摘要
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordSummaryResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/words/{id}:
+    get:
+      summary: 词条详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: 词条详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/grammar:
+    get:
+      summary: 语法库列表
+      parameters:
+        - name: lang
+          in: query
+          schema: { type: string, enum: [all, en, ja, ko], default: all }
+        - name: level
+          in: query
+          schema: { type: string, enum: [all, 初级, 中级, 高级], default: all }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: 语法列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrammarListResponse'
+  /api/grammar/{id}:
+    get:
+      summary: 语法点详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: 语法点详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrammarDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/words/{id}/relations:
+    get:
+      summary: 词条近义、反义与形近词
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: 关联词分组
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/words/{id}/conjugations:
+    get:
+      summary: 词条活用
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: 活用形态列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/practice/questions:
+    get:
+      summary: 练习题目列表
+      parameters:
+        - { name: lang, in: query, schema: { type: string, enum: [all, en, ja, ko] } }
+        - { name: type, in: query, schema: { type: string, enum: [all, choice, fill, translate] } }
+        - { name: grammar_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: word_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: 题目列表（不含答案）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/practice/questions/{id}:
+    get:
+      summary: 单道练习题（用于错题重练）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: 题目内容（不含答案）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/practice/answer:
+    post:
+      summary: 提交练习答案
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_id, answer]
+              properties:
+                question_id: { type: integer }
+                answer: { type: string, maxLength: 2000 }
+      responses:
+        '200':
+          description: 判分结果（含 0-100 的 score）、反馈与错题/建卡标记
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/practice/mistakes:
+    get:
+      summary: 错题本
+      parameters:
+        - { name: lang, in: query, schema: { type: string, enum: [all, en, ja, ko] } }
+        - { name: mastered, in: query, schema: { type: string, enum: ['0', '1', all] } }
+      responses:
+        '200':
+          description: 错题列表与掌握状态
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/notes:
+    get:
+      summary: 查询笔记
+      parameters:
+        - { name: target_type, in: query, schema: { type: string, enum: [word, grammar] } }
+        - { name: target_id, in: query, schema: { type: integer } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: 笔记列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+    post:
+      summary: 新增笔记
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_type, target_id, content]
+              properties:
+                target_type: { type: string, enum: [word, grammar] }
+                target_id: { type: integer }
+                content: { type: string, maxLength: 5000 }
+      responses:
+        '200':
+          description: 新笔记
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/notes/{id}:
+    patch:
+      summary: 更新笔记
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string, maxLength: 5000 }
+      responses:
+        '200':
+          description: 更新后的笔记
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+    delete:
+      summary: 删除笔记
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/wordbook:
+    get:
+      summary: 生词本列表
+      parameters:
+        - { name: lang, in: query, schema: { type: string, enum: [all, en, ja, ko] } }
+        - { name: tag, in: query, schema: { type: string } }
+        - { name: q, in: query, description: 按词形或释义搜索, schema: { type: string, maxLength: 100 } }
+        - { name: sort, in: query, schema: { type: string, enum: [added_desc, due_asc, alpha_asc], default: added_desc } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200':
+          description: 生词本列表与标签
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+    post:
+      summary: 加入生词本并创建卡片
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [word_id]
+              properties:
+                word_id: { type: integer }
+                source_context: { type: string }
+      responses:
+        '200':
+          description: 收藏结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/wordbook/export:
+    get:
+      summary: 导出 Anki 兼容 CSV
+      parameters:
+        - { name: lang, in: query, schema: { type: string, enum: [all, en, ja, ko] } }
+      responses:
+        '200':
+          description: CSV 文件
+          content:
+            text/csv:
+              schema: { type: string }
+  /api/wordbook/import:
+    post:
+      summary: 导入 CSV
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [csv]
+              properties:
+                csv: { type: string }
+      responses:
+        '200':
+          description: 导入结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/wordbook/{wordId}:
+    patch:
+      summary: 更新生词标签
+      parameters:
+        - { name: wordId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tag]
+              properties:
+                tag: { type: string, maxLength: 120 }
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+    delete:
+      summary: 移出生词本并删除卡片与日志
+      parameters:
+        - { name: wordId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/review/queue:
+    get:
+      summary: 到期复习队列
+      parameters:
+        - { name: lang, in: query, schema: { type: string, enum: [all, en, ja, ko], default: all } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: 队列与语种计数
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/review/answer:
+    post:
+      summary: 提交复习评分
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [card_id, rating]
+              properties:
+                card_id: { type: integer }
+                rating: { type: integer, enum: [1, 2, 3, 4] }
+      responses:
+        '200':
+          description: 新的到期时间与剩余数量
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/review/summary:
+    get:
+      summary: 今日复习小结
+      responses:
+        '200':
+          description: 完成数、正确率、目标与连续天数
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/review/radar:
+    get:
+      summary: 遗忘预警雷达
+      description: 基于稳定度、到期、近期忘记与练习错题返回高风险卡片；只读，不写 FSRS。风险为启发式估算。
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 20, default: 8 } }
+      responses:
+        '200':
+          description: 风险卡列表与原因
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/DataEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/RadarResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/dashboard:
+    get:
+      summary: 首页聚合数据
+      responses:
+        '200':
+          description: 词库规模、语法速览、复习小结与学习总览
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/stats/overview:
+    get:
+      summary: 学习总览
+      responses:
+        '200':
+          description: 总览数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/stats/heatmap:
+    get:
+      summary: 学习热力图
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 7, maximum: 365, default: 182 } }
+      responses:
+        '200':
+          description: 日期与复习量
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/stats/daily:
+    get:
+      summary: 每日复习与新增生词
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 7, maximum: 30, default: 7 } }
+      responses:
+        '200':
+          description: 每日数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/settings:
+    get:
+      summary: 读取设置
+      responses:
+        '200':
+          description: 设置项
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+    patch:
+      summary: 更新设置
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                daily_new_limit: { type: integer, minimum: 5, maximum: 100 }
+                target_retention: { type: number, minimum: 0.7, maximum: 0.97 }
+                daily_review_goal: { type: integer, minimum: 5, maximum: 200 }
+                reminder_time: { type: string, example: "20:00" }
+      responses:
+        '200':
+          description: 更新后的设置
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/ai/quota:
+    get:
+      summary: AI 今日用量
+      responses:
+        '200':
+          description: 已用与上限
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+  /api/ai/explain:
+    post:
+      summary: AI 语法讲解 / 例句生成 / 释义翻译
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, lang]
+              properties:
+                text: { type: string, maxLength: 4000 }
+                lang: { type: string, enum: [en, ja, ko] }
+                context: { type: string, maxLength: 500 }
+                mode: { type: string, enum: [explain, examples, translate], default: explain }
+      responses:
+        '200':
+          description: 讲解文本与最新配额
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '429':
+          description: AI 配额用尽
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: AI 未配置或不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/ai/scenario:
+    post:
+      summary: 真实任务场景生成（5 分钟对话、关键词、追问、清单）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task, lang]
+              properties:
+                task: { type: string, minLength: 2, maxLength: 240 }
+                deadline: { type: string, maxLength: 80 }
+                lang: { type: string, enum: [en, ja, ko] }
+      responses:
+        '200':
+          description: |
+            结构化场景与最新配额。scenario 包含 title、summary、user_role、partner_role、
+            duration_minutes=5、dialogue（8–10 轮，含 is_user/target/translation/note）、
+            keywords（约 10 个）、followups（约 3 个）、checklist（约 5 条）。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          description: AI 配额用尽
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: AI 未配置、超时或生成结果不完整
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/ai/drama:
+    post:
+      summary: 错题 6 幕短剧与 30 秒复盘稿
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lang, target_label, prompt, correct_answer]
+              properties:
+                lang: { type: string, enum: [en, ja, ko] }
+                target_label: { type: string, maxLength: 120 }
+                prompt: { type: string, maxLength: 1000 }
+                correct_answer: { type: string, maxLength: 1000 }
+                last_answer: { type: string, maxLength: 1000 }
+                explanation: { type: string, maxLength: 2000 }
+      responses:
+        '200':
+          description: |
+            6 幕短剧与复盘稿。drama 包含 title、setting、characters、scenes（每幕
+            npc_line、cue、target_sentence、required_phrase、hint 等）与 recap 数组。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          description: AI 配额用尽
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: AI 未配置、超时或生成结果不完整
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/ai/chat:
+    post:
+      summary: AI 场景口语（SSE 流式）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scene, lang, messages]
+              properties:
+                scene: { type: string, enum: [restaurant, interview, travel, daily] }
+                lang: { type: string, enum: [en, ja, ko] }
+                correct: { type: boolean, default: true }
+                support: { type: string, enum: [low, medium, high], default: medium }
+                messages:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: { type: string, enum: [user, assistant] }
+                      content: { type: string, maxLength: 1000 }
+      responses:
+        '200':
+          description: |
+            text/event-stream。事件：
+            - event: delta, data: {"text": "..."}
+            - event: done, data: {"quota": {"used": 1, "limit": 50, "date": "YYYY-MM-DD"}}
+            - event: error, data: {"code": 50301, "message": "..."}
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '429':
+          description: AI 配额用尽
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: AI 未配置或不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/health:
+    get:
+      summary: 健康检查
+      security: []
+      responses:
+        '200':
+          description: 服务正常
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer, example: 0 }
+                  message: { type: string, example: ok }
+                  data:
+                    type: object
+                    properties:
+                      db: { type: string, example: up }
+                      version: { type: string, example: 0.1.0 }
+                      up: { type: boolean }
+                      words: { type: integer }
+                      grammar: { type: integer }
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: linguanote_session
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: 未登录或会话失效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    DataEnvelope:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data:
+          type: object
+          additionalProperties: true
+    NoteSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        target_type: { type: string, enum: [word, grammar] }
+        target_id: { type: integer }
+        content: { type: string }
+        target_label: { type: string }
+        lang: { type: string, enum: [en, ja, ko] }
+        updated_at: { type: string }
+    ErrorResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 40001 }
+        message: { type: string, example: 参数错误 }
+        data: { nullable: true }
+    NullResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data: { nullable: true }
+    LoginResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data:
+          type: object
+          properties:
+            expires_in: { type: integer, example: 604800 }
+    MeResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data:
+          type: object
+          properties:
+            authenticated: { type: boolean, example: true }
+    WordSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        lang: { type: string, enum: [en, ja, ko] }
+        headword: { type: string }
+        reading: { type: string }
+        pos_tags:
+          type: array
+          items: { type: string }
+        exam_tags:
+          type: array
+          items: { type: string }
+        gloss: { type: string }
+        gloss_lang: { type: string, enum: [zh, en] }
+        lemma_match: { type: boolean, description: 命中项为查询词的词形还原结果 }
+    Sense:
+      type: object
+      properties:
+        pos: { type: string }
+        gloss: { type: string }
+        gloss_lang: { type: string, enum: [zh, en] }
+    Example:
+      type: object
+      properties:
+        text: { type: string }
+        translation_zh: { type: string }
+    RadarCard:
+      type: object
+      properties:
+        card_id: { type: integer }
+        state: { type: integer, minimum: 0, maximum: 3 }
+        due_at: { type: string, format: date-time }
+        stability: { type: number }
+        difficulty: { type: number }
+        reps: { type: integer }
+        lapses: { type: integer }
+        last_review_at: { type: string, format: date-time, nullable: true }
+        word: { $ref: '#/components/schemas/WordSummary' }
+        example: { allOf: [{ $ref: '#/components/schemas/Example' }], nullable: true }
+        risk: { type: integer, minimum: 1, maximum: 99 }
+        retrievability: { type: integer, minimum: 0, maximum: 100, description: 近似可回忆百分比 }
+        days_until_due: { type: number, description: 负数表示已逾期 }
+        recent_forgets: { type: integer, description: 近 7 天 rating=1 次数 }
+        practice_wrongs: { type: integer }
+        reasons:
+          type: array
+          maxItems: 4
+          items: { type: string }
+    RadarResponse:
+      type: object
+      properties:
+        cards:
+          type: array
+          items: { $ref: '#/components/schemas/RadarCard' }
+        total: { type: integer }
+        generated_at: { type: string, format: date-time }
+    WordDetail:
+      allOf:
+        - $ref: '#/components/schemas/WordSummary'
+        - type: object
+          properties:
+            romaji: { type: string }
+            ipa: { type: string }
+            freq_rank: { type: integer }
+            source: { type: string }
+            senses:
+              type: array
+              items: { $ref: '#/components/schemas/Sense' }
+            examples:
+              type: array
+              items: { $ref: '#/components/schemas/Example' }
+            in_wordbook: { type: boolean }
+            notes:
+              type: array
+              items: { $ref: '#/components/schemas/NoteSummary' }
+    GrammarSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        lang: { type: string, enum: [en, ja, ko] }
+        title: { type: string }
+        level: { type: string, enum: [初级, 中级, 高级] }
+        meaning_zh: { type: string }
+        structure: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+    GrammarDetail:
+      allOf:
+        - $ref: '#/components/schemas/GrammarSummary'
+        - type: object
+          properties:
+            formation: { type: string }
+            pitfalls: { type: string }
+            examples:
+              type: array
+              items: { $ref: '#/components/schemas/Example' }
+            notes:
+              type: array
+              items: { $ref: '#/components/schemas/NoteSummary' }
+    SearchResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data:
+          type: object
+          properties:
+            query: { type: string }
+            lang: { type: string }
+            groups:
+              type: object
+              properties:
+                words:
+                  type: array
+                  items: { $ref: '#/components/schemas/WordSummary' }
+                grammar:
+                  type: array
+                  items: { $ref: '#/components/schemas/GrammarSummary' }
+                notes:
+                  type: array
+                  items: { $ref: '#/components/schemas/NoteSummary' }
+            has_more:
+              type: object
+              properties:
+                words: { type: boolean }
+                grammar: { type: boolean }
+                notes: { type: boolean }
+    WordSummaryResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data: { $ref: '#/components/schemas/WordSummary' }
+    WordDetailResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data: { $ref: '#/components/schemas/WordDetail' }
+    GrammarListResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/GrammarSummary' }
+            total: { type: integer }
+    GrammarDetailResponse:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data: { $ref: '#/components/schemas/GrammarDetail' }

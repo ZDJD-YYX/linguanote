@@ -1,0 +1,43 @@
+{
+  "name": "linguanote",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c green,cyan \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:web": "vite",
+    "dev:server": "tsx watch server/dev.ts",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "db:build": "node scripts/build-db.mjs",
+    "grammar:apply": "node scripts/apply-grammar-extra.mjs --apply",
+    "grammar:apply2": "node scripts/apply-grammar-extra2.mjs --apply",
+    "ko:apply": "node scripts/apply-words-extra-ko.mjs --apply",
+    "backfill:ja": "node scripts/backfill-ja.mjs --apply --all",
+    "backfill:ja:status": "node scripts/backfill-ja.mjs --status",
+    "import:data": "python scripts/import/run_all.py",
+    "test": "vitest run",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name linguanote --branch main",
+    "backup": "bash scripts/backup-d1.sh",
+    "ipa:build": "node scripts/build-ipa-assets.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "hono": "^4.6.16",
+    "pinia": "^3.0.1",
+    "sharp": "^0.35.5",
+    "ts-fsrs": "^6.0.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5",
+    "vue-tsc": "^2.2.0"
+  }
+}

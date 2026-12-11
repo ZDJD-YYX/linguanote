@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="语笺 LinguaNote">
+  <rect width="512" height="512" rx="112" fill="#2F6B52"/>
+  <path d="M128 150c52-18 97-10 128 14 31-24 76-32 128-14v212c-48-14-89-8-128 18-39-26-80-32-128-18V150z" fill="#FAF7F1"/>
+  <path d="M256 164v208" stroke="#2F6B52" stroke-width="14" stroke-linecap="round"/>
+  <path d="M168 206c28-6 52-1 66 8M168 252c28-6 52-1 66 8M168 298c28-6 52-1 66 8" stroke="#2F6B52" stroke-width="12" stroke-linecap="round" opacity=".72"/>
+  <path d="M278 206c14-9 38-14 66-8M278 252c14-9 38-14 66-8M278 298c14-9 38-14 66-8" stroke="#2F6B52" stroke-width="12" stroke-linecap="round" opacity=".72"/>
+  <circle cx="392" cy="128" r="30" fill="#C78D3F"/>
+</svg>

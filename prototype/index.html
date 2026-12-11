@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语笺 LinguaNote · 高保真原型</title>
+<style>
+:root{
+  --paper:#FAF7F1; --surface:#FFFFFF; --surface-2:#F4EFE6;
+  --ink:#1F2328; --ink-soft:#555C64; --ink-faint:#8B9199;
+  --jade:#2F6B52; --jade-deep:#24543F; --jade-soft:#E8F1EC;
+  --amber:#C78D3F; --amber-soft:#F6EFE3;
+  --blue:#4A5F8A; --blue-soft:#E9EEF7;
+  --danger:#B5544A;
+  --line:#E6E0D4;
+  --radius:14px; --radius-lg:20px;
+  --shadow:0 10px 30px rgba(31,35,40,.06);
+  --shadow-soft:0 2px 10px rgba(31,35,40,.04);
+  --serif:Georgia,"Songti SC","Noto Serif SC","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+[hidden]{display:none!important;}
+html{scroll-behavior:smooth;}
+body{
+  background:
+    radial-gradient(circle at 12% -4%, rgba(47,107,82,.07), transparent 38%),
+    radial-gradient(circle at 92% 6%, rgba(199,141,63,.08), transparent 34%),
+    var(--paper);
+  color:var(--ink); font-family:var(--sans); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--jade-soft);color:var(--jade-deep);}
+a{color:inherit;}
+button{font-family:inherit;}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px;border-radius:6px;}
+.serif{font-family:var(--serif);}
+.muted{color:var(--ink-faint);font-size:13px;}
+.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--ink-faint);text-transform:uppercase;font-weight:600;}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(250,247,241,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+.topbar-inner{max-width:1160px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:28px;}
+.brand{font-family:var(--serif);font-size:22px;text-decoration:none;color:var(--ink);letter-spacing:.04em;display:flex;align-items:baseline;gap:8px;white-space:nowrap;}
+.brand-sub{font-family:var(--sans);font-size:10px;letter-spacing:.22em;color:var(--ink-faint);text-transform:uppercase;}
+.top-nav{display:flex;gap:4px;flex:1;}
+.top-nav a{text-decoration:none;color:var(--ink-soft);font-size:14px;padding:7px 15px;border-radius:999px;transition:background .18s ease,color .18s ease;}
+.top-nav a:hover{background:var(--surface-2);color:var(--ink);}
+.top-nav a.active{background:var(--jade-soft);color:var(--jade-deep);font-weight:600;}
+.top-meta{display:flex;align-items:center;gap:10px;}
+.streak-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:12px;color:var(--ink-soft);}
+.streak-pill svg{width:14px;height:14px;color:var(--amber);}
+.streak-pill b{color:var(--ink);font-weight:600;}
+main{max-width:1160px;margin:0 auto;padding:0 24px 80px;}
+.view{display:none;}
+.view.active{display:block;animation:fadeUp .28s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
+.hero{padding:58px 0 10px;text-align:center;max-width:820px;margin:0 auto;}
+.hero h1{font-family:var(--serif);font-size:44px;line-height:1.26;margin:14px 0 10px;font-weight:600;letter-spacing:.01em;}
+.hero h1 em{font-style:normal;color:var(--jade);background:linear-gradient(transparent 72%, var(--jade-soft) 72%);padding:0 2px;}
+.hero .sub{color:var(--ink-soft);font-size:16px;}
+.search-wrap{position:relative;max-width:720px;margin:30px auto 0;}
+.search-icon{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--ink-faint);pointer-events:none;}
+#globalSearch{width:100%;height:62px;border-radius:18px;border:1px solid var(--line);background:var(--surface);padding:0 92px 0 54px;font-size:17px;font-family:inherit;color:var(--ink);box-shadow:var(--shadow-soft);transition:border-color .2s ease,box-shadow .2s ease;}
+#globalSearch::placeholder{color:var(--ink-faint);}
+#globalSearch:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 4px rgba(47,107,82,.12),var(--shadow-soft);}
+.search-kbd{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-family:var(--sans);font-size:12px;color:var(--ink-faint);border:1px solid var(--line);border-radius:7px;padding:3px 9px;background:var(--surface-2);}
+.filter-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;margin-top:18px;}
+.filter-label{font-size:12px;color:var(--ink-faint);margin-right:2px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:999px;padding:6px 15px;font-size:13px;cursor:pointer;transition:all .18s ease;}
+.chip:hover{border-color:#C9BFA9;color:var(--ink);}
+.chip.active{background:var(--jade);border-color:var(--jade);color:#fff;font-weight:500;}
+.chip-sm{padding:5px 12px;font-size:12.5px;}
+#homeDefault{max-width:780px;margin:34px auto 0;}
+.quick-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;}
+.review-entry{background:linear-gradient(135deg,#2F6B52,#24543F);color:#F2FAF5;border-radius:var(--radius-lg);padding:26px 28px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;box-shadow:0 14px 34px rgba(36,84,63,.18);position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease;}
+.review-entry:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(36,84,63,.24);}
+.review-entry::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border:1px solid rgba(255,255,255,.16);border-radius:50%;}
+.review-entry .eyebrow{color:rgba(255,255,255,.68);}
+.big-number{font-family:var(--serif);font-size:38px;line-height:1.15;margin:8px 0 4px;}
+.big-number b{font-size:44px;font-weight:600;}
+.review-entry .muted{color:rgba(255,255,255,.72);}
+.arrow{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);padding:9px 16px;border-radius:999px;font-size:13px;white-space:nowrap;}
+.mini-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:var(--shadow-soft);}
+.mini-row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-soft);}
+.mini-row b{color:var(--ink);font-weight:600;}
+.home-section{margin-top:30px;}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;}
+.section-head h2{font-size:15px;font-weight:600;letter-spacing:.02em;}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);}
+.list-panel{padding:6px 20px;}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;background:none;border:none;border-top:1px dashed var(--line);padding:14px 2px;cursor:pointer;text-align:left;font-size:14px;color:var(--ink);transition:color .18s ease,transform .18s ease;}
+.list-row:first-child{border-top:none;}
+.list-row:hover{color:var(--jade);transform:translateX(2px);}
+.list-row .left{display:flex;align-items:center;gap:10px;min-width:0;}
+.list-row .title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.list-row .right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.lang-badge{border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:500;white-space:nowrap;}
+.lang-en{background:var(--blue-soft);color:var(--blue);}
+.lang-ja{background:var(--amber-soft);color:#8A5A1F;}
+.lang-ko{background:var(--jade-soft);color:var(--jade-deep);}
+.level-chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px;color:var(--ink-soft);white-space:nowrap;}
+.search-results{max-width:800px;margin:34px auto 0;display:grid;gap:16px;}
+.results-meta{font-size:13px;color:var(--ink-soft);padding:0 2px;}
+.results-meta b{color:var(--ink);}
+.result-group{padding:6px 20px 8px;}
+.result-group-head{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 8px;}
+.result-group-head h3{font-size:11px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;font-weight:600;}
+.result-group-head span{font-size:12px;color:var(--ink-faint);}
+.result-item{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;background:none;border:none;border-top:1px dashed var(--line);padding:12px 2px;cursor:pointer;text-align:left;color:var(--ink);transition:color .18s ease,transform .18s ease;}
+.result-item:first-of-type{border-top:none;}
+.result-item:hover{color:var(--jade);transform:translateX(2px);}
+.ri-main{display:flex;flex-direction:column;min-width:0;gap:1px;}
+.ri-title{font-family:var(--serif);font-size:18px;line-height:1.35;}
+.ri-title.small{font-family:var(--sans);font-size:14px;}
+.ri-sub{font-size:12.5px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px;}
+.ri-side{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.ri-gloss{font-size:12.5px;color:var(--ink-soft);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.empty-state{border:1px dashed var(--line);border-radius:var(--radius-lg);padding:44px 28px;text-align:center;background:rgba(255,255,255,.5);}
+.empty-state h3{font-family:var(--serif);font-size:20px;margin-bottom:8px;}
+.empty-state p{color:var(--ink-soft);font-size:14px;margin-bottom:14px;}
+.page-head{padding:42px 0 22px;max-width:1040px;margin:0 auto;}
+.page-head h1{font-family:var(--serif);font-size:34px;line-height:1.3;margin:10px 0 6px;font-weight:600;}
+.page-head .sub{color:var(--ink-soft);font-size:15px;}
+.word-page{max-width:1040px;margin:0 auto;padding-top:28px;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:6px 2px;color:var(--ink-soft);font-size:13.5px;cursor:pointer;transition:color .18s ease;}
+.back-btn:hover{color:var(--jade);}
+.word-head{margin:20px 0 26px;display:flex;flex-direction:column;gap:6px;}
+.word-title{font-family:var(--serif);font-size:58px;line-height:1.08;font-weight:600;}
+.word-reading{font-size:16px;color:var(--ink-faint);letter-spacing:.02em;}
+.pos-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.pos-tag{background:var(--surface-2);border-radius:7px;padding:2px 9px;font-size:12px;color:var(--ink-soft);}
+.freq-tag{font-size:12px;color:var(--ink-faint);}
+.word-actions{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.btn{border-radius:10px;padding:10px 18px;font-size:14px;cursor:pointer;border:1px solid transparent;transition:all .18s ease;font-weight:500;}
+.btn-primary{background:var(--jade);color:#fff;}
+.btn-primary:hover{background:var(--jade-deep);}
+.btn-primary.collected{background:var(--jade-soft);color:var(--jade-deep);border-color:rgba(47,107,82,.28);}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink-soft);}
+.btn-ghost:hover{border-color:var(--jade);color:var(--jade);}
+.icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft);cursor:pointer;transition:all .18s ease;flex-shrink:0;}
+.icon-btn:hover{border-color:var(--jade);color:var(--jade);}
+.icon-btn svg{width:18px;height:18px;}
+.word-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.word-panel{padding:22px 24px;}
+.word-panel h2{font-size:12px;letter-spacing:.1em;color:var(--ink-faint);font-weight:600;margin-bottom:12px;}
+.span2{grid-column:span 2;}
+.sense-list{list-style:none;}
+.sense-list li{display:flex;gap:12px;padding:11px 0;border-top:1px dashed var(--line);font-size:15px;align-items:baseline;}
+.sense-list li:first-child{border-top:none;}
+.sense-no{font-family:var(--serif);color:var(--amber);font-size:14px;width:18px;flex-shrink:0;}
+.sense-pos{font-size:12px;color:var(--ink-faint);margin-right:8px;}
+.example-row{padding:12px 0;border-top:1px dashed var(--line);}
+.example-row:first-child{border-top:none;}
+.ex-line{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.ex-text{font-size:15px;}
+.ex-zh{font-size:13px;color:var(--ink-faint);margin-top:3px;}
+.conj-table{width:100%;border-collapse:collapse;}
+.conj-table th{text-align:left;font-size:12px;color:var(--ink-faint);font-weight:500;padding:6px 10px;border-bottom:1px solid var(--line);}
+.conj-table td{font-size:14px;padding:8px 10px;border-bottom:1px dashed var(--line);}
+.conj-table tr:last-child td{border-bottom:none;}
+.conj-table td:first-child{color:var(--ink-soft);width:34%;}
+.note-item{border-left:3px solid var(--amber);background:var(--amber-soft);border-radius:8px;padding:9px 13px;font-size:14px;margin-bottom:9px;}
+.note-input{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;color:var(--ink);background:var(--paper);resize:vertical;line-height:1.6;}
+.note-input:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px rgba(47,107,82,.1);}
+.save-row{display:flex;justify-content:flex-end;margin-top:10px;}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 auto 22px;max-width:1040px;}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;}
+.seg button{border:none;background:none;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--ink-soft);cursor:pointer;transition:all .18s ease;}
+.seg button.active{background:var(--jade);color:#fff;font-weight:500;}
+.text-input{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 14px;font-size:13.5px;font-family:inherit;color:var(--ink);min-width:220px;}
+.text-input:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px rgba(47,107,82,.1);}
+.grammar-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1040px;margin:0 auto;}
+.grammar-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px 22px;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;box-shadow:var(--shadow-soft);}
+.grammar-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#CFC5B0;}
+.gc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;}
+.gc-title{font-family:var(--serif);font-size:21px;font-weight:600;}
+.gc-meaning{font-size:13.5px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.gc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:var(--ink-faint);}
+.drawer-mask{position:fixed;inset:0;background:rgba(31,35,40,.36);backdrop-filter:blur(2px);z-index:55;}
+.drawer{position:fixed;top:0;right:0;height:100%;width:440px;max-width:100%;background:var(--paper);border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(31,35,40,.14);z-index:60;transform:translateX(105%);transition:transform .32s cubic-bezier(.22,.8,.24,1);overflow-y:auto;padding:28px 30px 48px;}
+.drawer.open{transform:none;}
+.drawer-close{position:absolute;top:18px;right:18px;}
+.drawer h2{font-family:var(--serif);font-size:28px;line-height:1.3;margin:14px 34px 10px 0;font-weight:600;}
+.drawer-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.drawer-section{margin-top:22px;}
+.drawer-section h3{font-size:11px;letter-spacing:.14em;color:var(--ink-faint);font-weight:600;margin-bottom:7px;text-transform:uppercase;}
+.drawer-section p{font-size:14.5px;line-height:1.75;color:var(--ink);}
+.drawer-example{border-left:3px solid var(--jade);background:var(--surface);border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:8px;font-size:14.5px;}
+.drawer-example .zh{font-size:12.5px;color:var(--ink-faint);margin-top:2px;}
+.pitfall{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:14px;}
+.drawer .note-input{margin-top:4px;}
+body.drawer-open{overflow:hidden;}
+.review-layout{display:grid;grid-template-columns:1fr 280px;gap:20px;max-width:1000px;margin:0 auto;align-items:start;}
+.review-main{min-width:0;}
+.progress-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:17px 22px;box-shadow:var(--shadow-soft);margin-bottom:16px;}
+.progress-text{font-size:13.5px;color:var(--ink-soft);display:flex;align-items:baseline;gap:2px;}
+.progress-text b{font-family:var(--serif);font-size:20px;color:var(--jade-deep);margin:0 2px;}
+.progress-bar{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:10px;}
+.progress-bar span{display:block;height:100%;width:26%;background:linear-gradient(90deg,var(--jade),#5C9B7C);border-radius:999px;transition:width .35s ease;}
+.deck{min-height:352px;}
+.review-card{height:352px;perspective:1300px;cursor:pointer;user-select:none;}
+.review-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);}
+.review-card.flipped .review-inner{transform:rotateY(180deg);}
+.review-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;}
+.review-face h2{font-family:var(--serif);font-size:54px;line-height:1.15;margin:14px 0 4px;font-weight:600;}
+.review-face .reading{font-size:15px;color:var(--ink-faint);}
+.flip-hint-inner{font-size:12px;color:var(--ink-faint);border:1px dashed var(--line);border-radius:999px;padding:5px 14px;margin-top:30px;}
+.review-face.back{transform:rotateY(180deg);align-items:flex-start;justify-content:flex-start;text-align:left;gap:14px;overflow-y:auto;}
+.back-glosses{list-style:none;font-size:18px;}
+.back-glosses li{margin:3px 0;}
+.back-example{background:var(--paper);border-radius:12px;padding:13px 16px;width:100%;}
+.back-example .orig{font-size:15px;}
+.back-example .zh{font-size:12.5px;color:var(--ink-faint);margin-top:3px;}
+.rating-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+.rate{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 8px;border-radius:12px;border:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease;}
+.rate:hover{transform:translateY(-1px);box-shadow:var(--shadow-soft);}
+.rate small{font-size:11px;font-weight:400;opacity:.72;}
+.r1{background:#FBF1EF;border-color:#E3C6C1;color:#8C3B32;}
+.r2{background:#FAF3E6;border-color:#E5D3B4;color:#8A5A1F;}
+.r3{background:#EDF5F0;border-color:#C8DED2;color:var(--jade);}
+.r4{background:#E4F0E9;border-color:#B9D5C6;color:var(--jade-deep);}
+.flip-hint{text-align:center;font-size:12px;color:var(--ink-faint);margin-top:13px;}
+.done-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:52px 32px;text-align:center;box-shadow:var(--shadow-soft);}
+.done-panel h2{font-family:var(--serif);font-size:26px;margin-bottom:8px;}
+.done-panel p{color:var(--ink-soft);font-size:14px;margin-bottom:18px;}
+.review-side{padding:20px 22px;position:sticky;top:88px;}
+.review-side h3{font-size:11px;letter-spacing:.14em;color:var(--ink-faint);font-weight:600;margin-bottom:8px;text-transform:uppercase;}
+.queue-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px dashed var(--line);font-size:14px;}
+.queue-row:first-of-type{border-top:none;}
+.queue-row .lang-name{display:flex;align-items:center;gap:8px;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.dot-en{background:var(--blue);}
+.dot-ja{background:var(--amber);}
+.dot-ko{background:var(--jade);}
+.queue-row b{font-family:var(--serif);font-size:17px;font-weight:600;}
+.queue-row span.muted{font-size:12px;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1000px;margin:0 auto;}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-soft);}
+.stat-card .label{font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint);font-weight:600;}
+.stat-card .value{font-family:var(--serif);font-size:31px;line-height:1.2;margin:7px 0 3px;font-weight:600;}
+.stat-card .sub{font-size:12px;color:var(--ink-soft);}
+.stats-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1000px;margin:16px auto 0;}
+.chart-panel{padding:20px 22px;}
+.heatmap-panel{grid-column:1/-1;}
+.heatmap{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;overflow-x:auto;padding:6px 0 2px;}
+.heatmap .cell{width:11px;height:11px;border-radius:2.5px;display:block;}
+.l0{background:#EDE7DB;}
+.l1{background:#D8E6DD;}
+.l2{background:#B7D3C3;}
+.l3{background:#7FAF92;}
+.l4{background:#2F6B52;}
+.heat-legend{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--ink-faint);margin-top:6px;}
+.heat-legend .cell{width:10px;height:10px;border-radius:2px;}
+.dist{display:flex;flex-direction:column;gap:15px;margin-top:6px;}
+.dist-row .dist-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;}
+.dist-row .dist-head b{font-weight:600;}
+.dist-track{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;}
+.dist-fill{height:100%;border-radius:999px;}
+.fill-en{background:var(--jade);}
+.fill-ja{background:var(--amber);}
+.fill-ko{background:var(--blue);}
+.daily-bars{display:flex;gap:8px;align-items:flex-end;margin-top:14px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.bar-track{height:120px;width:100%;display:flex;align-items:flex-end;}
+.bar{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#5C9B7C,var(--jade-deep));min-height:4px;}
+.bar-label{font-size:10.5px;color:var(--ink-faint);white-space:nowrap;}
+.site-footer{max-width:1160px;margin:44px auto 0;padding:18px 24px 0;border-top:1px solid var(--line);font-size:12px;color:var(--ink-faint);text-align:center;line-height:1.8;}
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,14px);background:var(--ink);color:#F6F3EC;font-size:13.5px;padding:10px 18px;border-radius:10px;box-shadow:0 12px 30px rgba(31,35,40,.25);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:80;max-width:86vw;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(250,247,241,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--ink-faint);font-size:10.5px;padding:4px 12px;border-radius:10px;}
+.tabbar a svg{width:20px;height:20px;}
+.tabbar a.active{color:var(--jade);font-weight:600;}
+@media (max-width:980px){
+  .word-grid{grid-template-columns:1fr;}
+  .span2{grid-column:span 1;}
+  .review-layout{grid-template-columns:1fr;}
+  .review-side{position:static;order:2;}
+  .stats-charts{grid-template-columns:1fr;}
+  .heatmap-panel{grid-column:auto;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .grammar-grid{grid-template-columns:1fr;}
+  .hero h1{font-size:38px;}
+}
+@media (max-width:680px){
+  main{padding:0 16px 96px;}
+  .topbar-inner{padding:0 16px;height:58px;gap:12px;}
+  .top-nav{display:none;}
+  .top-meta{margin-left:auto;}
+  .brand{font-size:20px;}
+  .brand-sub{display:none;}
+  .tabbar{display:flex;}
+  .hero{padding:34px 0 4px;}
+  .hero h1{font-size:31px;}
+  .hero .sub{font-size:14px;}
+  #globalSearch{height:54px;font-size:15px;padding-right:52px;}
+  .search-kbd{display:none;}
+  .filter-row{justify-content:flex-start;gap:8px;}
+  .filter-label{display:none;}
+  .quick-grid{grid-template-columns:1fr;}
+  #homeDefault{margin-top:26px;}
+  .review-entry{padding:22px;}
+  .big-number{font-size:30px;}
+  .big-number b{font-size:38px;}
+  .page-head{padding:30px 0 16px;}
+  .page-head h1{font-size:27px;}
+  .word-title{font-size:44px;}
+  .word-actions{flex-wrap:wrap;}
+  .word-grid{gap:12px;}
+  .word-panel{padding:18px;}
+  .toolbar{align-items:stretch;}
+  .text-input{width:100%;min-width:0;}
+  .grammar-grid{grid-template-columns:1fr;}
+  .review-face h2{font-size:42px;}
+  .review-card{height:330px;}
+  .rating-bar{gap:7px;}
+  .rate{padding:10px 4px;font-size:13px;}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .stat-card .value{font-size:26px;}
+  .stats-charts{gap:12px;}
+  .drawer{width:100%;padding:24px 20px 60px;}
+  .ri-sub{max-width:180px;}
+  .ri-gloss{display:none;}
+  .toast{bottom:86px;}
+  .site-footer{margin-top:32px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/home" aria-label="语笺首页">语笺<span class="brand-sub">LinguaNote</span></a>
+    <nav class="top-nav" aria-label="主导航">
+      <a href="#/home" data-nav="home">查词</a>
+      <a href="#/grammar" data-nav="grammar">语法库</a>
+      <a href="#/review" data-nav="review">复习</a>
+      <a href="#/stats" data-nav="stats">统计</a>
+    </nav>
+    <div class="top-meta">
+      <span class="streak-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c1.2 3.2-.8 4.8-.8 6.8a3.4 3.4 0 0 0 6.8.2c0-.9.3-1.8.8-2.5 1.2 2.1 2.2 4.4 2.2 6.3A9 9 0 1 1 6 7.4c1-1.7 2-3.4 3-5 1 2 1.8 2.7 3 3.1V2.5z"/></svg><span>连续 <b>12</b> 天</span></span>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <section class="view" id="view-home">
+    <div class="hero">
+      <p class="eyebrow" id="todayLine">11 月 16 日</p>
+      <h1>把查过的词，<em>都变成记住的词</em>。</h1>
+      <p class="sub">一个搜索框，查遍英语、日语、韩语。查词、语法、笔记与复习，都在这里。</p>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="globalSearch" type="search" placeholder="输入单词、假名、罗马音或语法关键词…" aria-label="全局搜索" autocomplete="off">
+        <kbd class="search-kbd">/</kbd>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">语种</span>
+        <div class="chips" id="langChips">
+          <button class="chip active" data-lang="all">全部</button>
+          <button class="chip" data-lang="en">英语</button>
+          <button class="chip" data-lang="ja">日语</button>
+          <button class="chip" data-lang="ko">韩语</button>
+        </div>
+        <span class="filter-label">词性</span>
+        <div class="chips" id="posChips">
+          <button class="chip active" data-pos="all">全部</button>
+          <button class="chip" data-pos="noun">名词</button>
+          <button class="chip" data-pos="verb">动词</button>
+          <button class="chip" data-pos="adj">形容词</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="homeDefault">
+      <div class="quick-grid">
+        <a class="review-entry" href="#/review">
+          <div>
+            <p class="eyebrow">今日复习</p>
+            <p class="big-number"><b id="homeDueCount">23</b> 张待复习</p>
+            <p class="muted">按 FSRS 排程 · 三语独立队列</p>
+          </div>
+          <span class="arrow">开始复习</span>
+        </a>
+        <div class="mini-card">
+          <div class="mini-row"><span>今日已复习</span><b><span id="homeDoneCount">8</span> 张</b></div>
+          <div class="mini-row"><span>连续学习</span><b>12 天</b></div>
+          <div class="mini-row"><span>累计生词</span><b>22 词</b></div>
+        </div>
+      </div>
+      <section class="home-section">
+        <div class="section-head"><h2>最近查询</h2><span class="muted">点击回填搜索</span></div>
+        <div class="chips" id="recentChips"></div>
+      </section>
+      <section class="home-section">
+        <div class="section-head"><h2>语法速览</h2><span class="muted">来自语法库</span></div>
+        <div class="panel list-panel" id="homeGrammar"></div>
+      </section>
+    </div>
+
+    <div id="searchResults" class="search-results" hidden></div>
+  </section>
+
+  <section class="view" id="view-word">
+    <div class="word-page" id="wordPage"></div>
+  </section>
+
+  <section class="view" id="view-grammar">
+    <div class="page-head">
+      <p class="eyebrow">语法库</p>
+      <h1>把语法看明白，再用出去。</h1>
+      <p class="sub">每语种 80 条核心语法，支持检索、增补与个人笔记。</p>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="grammarLangTabs">
+        <button class="active" data-glang="all">全部</button>
+        <button data-glang="en">英语</button>
+        <button data-glang="ja">日语</button>
+        <button data-glang="ko">韩语</button>
+      </div>
+      <div class="chips" id="grammarLevelChips">
+        <button class="chip active" data-glevel="all">全部级别</button>
+        <button class="chip" data-glevel="初级">初级</button>
+        <button class="chip" data-glevel="中级">中级</button>
+        <button class="chip" data-glevel="高级">高级</button>
+      </div>
+      <input id="grammarSearch" class="text-input" type="search" placeholder="搜索语法点…" aria-label="搜索语法点">
+    </div>
+    <div class="grammar-grid" id="grammarList"></div>
+  </section>
+
+  <section class="view" id="view-review">
+    <div class="page-head">
+      <p class="eyebrow">复习</p>
+      <h1>今天该复习的，只有这些。</h1>
+      <p class="sub">按 FSRS 排程，三语独立队列。翻转卡片，诚实评分。</p>
+    </div>
+    <div class="review-layout">
+      <div class="review-main">
+        <div class="progress-card">
+          <div class="progress-text">今日进度 <b id="reviewDone">8</b> / <span id="reviewTotal">31</span> 张</div>
+          <div class="progress-bar"><span id="progressFill"></span></div>
+        </div>
+        <div class="deck" id="deck"></div>
+        <div class="rating-bar" id="ratingBar" hidden>
+          <button class="rate r1" data-rate="1"><span>忘记</span><small>10 分钟</small></button>
+          <button class="rate r2" data-rate="2"><span>困难</span><small>1 天</small></button>
+          <button class="rate r3" data-rate="3"><span>一般</span><small>3 天</small></button>
+          <button class="rate r4" data-rate="4"><span>容易</span><small>7 天</small></button>
+        </div>
+        <p class="flip-hint" id="flipHint">点击卡片或按空格翻转</p>
+        <div class="done-panel" id="donePanel" hidden></div>
+      </div>
+      <aside class="review-side panel">
+        <h3>各语种队列</h3>
+        <div id="langQueues"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="view-stats">
+    <div class="page-head">
+      <p class="eyebrow">统计</p>
+      <h1>看见积累的形状。</h1>
+      <p class="sub">连续天数、生词总量与复习节奏的展示方式，原型数据仅作演示。</p>
+    </div>
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="stats-charts">
+      <div class="panel chart-panel heatmap-panel">
+        <div class="section-head"><h2>近 26 周学习热力图</h2><span class="muted">颜色越深，复习越多</span></div>
+        <div class="heatmap" id="heatmap"></div>
+        <div class="heat-legend"><span>少</span><i class="cell l0"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i><span>多</span></div>
+      </div>
+      <div class="panel chart-panel">
+        <div class="section-head"><h2>生词分布</h2><span class="muted">共 22 词</span></div>
+        <div class="dist" id="distBars"></div>
+      </div>
+      <div class="panel chart-panel">
+        <div class="section-head"><h2>最近 7 天复习量</h2><span class="muted">张 / 天</span></div>
+        <div class="daily-bars" id="dailyBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    语笺 LinguaNote · M0 高保真原型（示例词库 22 词，无真实后端）<br>
+    数据来源：ECDICT（MIT）· JMdict（CC BY-SA 4.0）· KRDICT（开放数据许可）
+  </footer>
+</main>
+
+<nav class="tabbar" aria-label="移动端主导航">
+  <a href="#/home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>查词</span></a>
+  <a href="#/grammar" data-nav="grammar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>语法</span></a>
+  <a href="#/review" data-nav="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>复习</span></a>
+  <a href="#/stats" data-nav="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V4M16 20v-6M22 20H2"/></svg><span>统计</span></a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="drawer-mask" id="drawerMask" hidden></div>
+<aside class="drawer" id="grammarDrawer" aria-label="语法点详情" aria-hidden="true"></aside>
+
+<script>
+const LANGS = { en: '英语', ja: '日语', ko: '韩语' };
+const LOCALES = { en: 'en-US', ja: 'ja-JP', ko: 'ko-KR' };
+
+const words = [
+  { id:1, lang:'en', word:'serendipity', reading:'/ˌserənˈdɪpəti/', pos:['名词'], posCat:'noun', freq:'COCA 8,432', glosses:['意外发现美好事物的运气；机缘巧合'], examples:[{text:'Finding this little café was pure serendipity.', zh:'发现这家小咖啡馆纯属机缘巧合。'}], forms:[['复数','serendipities']] },
+  { id:2, lang:'en', word:'resilient', reading:'/rɪˈzɪliənt/', pos:['形容词'], posCat:'adj', freq:'COCA 4,120', glosses:['有韧性；能迅速恢复的'], examples:[{text:'Children are often more resilient than adults expect.', zh:'孩子往往比大人想象的更有韧性。'}], forms:[['比较级','more resilient'],['最高级','most resilient'],['副词','resiliently']] },
+  { id:3, lang:'en', word:'ephemeral', reading:'/ɪˈfemərəl/', pos:['形容词'], posCat:'adj', freq:'COCA 12,876', glosses:['短暂的；转瞬即逝的'], examples:[{text:'The beauty of cherry blossoms is ephemeral.', zh:'樱花之美转瞬即逝。'}], forms:[] },
+  { id:4, lang:'ja', word:'食べる', reading:'たべる · taberu', pos:['動詞'], posCat:'verb', freq:'JLPT N5', glosses:['吃；食用'], examples:[{text:'朝ご飯はパンと卵を食べます。', zh:'早饭吃面包和鸡蛋。'}], forms:[['ます形','食べます'],['て形','食べて'],['た形','食べた'],['ない形','食べない'],['可能形','食べられる'],['意志形','食べよう']] },
+  { id:5, lang:'ja', word:'勉強', reading:'べんきょう · benkyou', pos:['名詞'], posCat:'noun', freq:'JLPT N5', glosses:['学习；用功'], examples:[{text:'毎日日本語を勉強しています。', zh:'每天都在学日语。'}], forms:[['する形','勉強する'],['ます形','勉強します'],['て形','勉強して'],['た形','勉強した'],['ない形','勉強しない']] },
+  { id:6, lang:'ja', word:'綺麗', reading:'きれい · kirei', pos:['形容動詞'], posCat:'adj', freq:'JLPT N4', glosses:['漂亮；干净'], examples:[{text:'この部屋はとても綺麗です。', zh:'这个房间非常干净。'}], forms:[['现在肯定','綺麗だ'],['现在否定','綺麗じゃない'],['过去肯定','綺麗だった'],['修饰名词','綺麗な + 名词']] },
+  { id:7, lang:'ko', word:'사랑하다', reading:'사랑하다', pos:['동사'], posCat:'verb', freq:'TOPIK 初级', glosses:['爱；喜爱'], examples:[{text:'가족을 정말 사랑해요.', zh:'真的很爱家人。'}], forms:[['해요体','사랑해요'],['합니다体','사랑합니다'],['过去','사랑했어요'],['-고 싶다','사랑하고 싶다']] },
+  { id:8, lang:'ko', word:'공부', reading:'공부', pos:['명사'], posCat:'noun', freq:'TOPIK 初级', glosses:['学习'], examples:[{text:'매일 한국어 공부를 해요.', zh:'每天学习韩语。'}], forms:[['하다形','공부하다'],['해요体','공부해요'],['过去','공부했어요'],['-고 싶다','공부하고 싶어요']] },
+  { id:9, lang:'ko', word:'맛있다', reading:'맛있다', pos:['형용사'], posCat:'adj', freq:'TOPIK 初级', glosses:['好吃；美味'], examples:[{text:'이 김치는 정말 맛있어요.', zh:'这个泡菜真好吃。'}], forms:[['해요体','맛있어요'],['합니다体','맛있습니다'],['过去','맛있었어요'],['반말','맛있어']] },
+  { id:10, lang:'en', word:'bath', reading:'/bɑːθ/ 英 · /bæθ/ 美', pos:['名词'], posCat:'noun', freq:'COCA 3,905', glosses:['洗澡；浴缸；浴室'], examples:[{text:'She took a warm bath after work.', zh:'她下班后洗了个热水澡。'}], forms:[['复数','baths']] },
+  { id:11, lang:'en', word:'learn', reading:'/lɜːrn/', pos:['动词'], posCat:'verb', freq:'COCA 412', glosses:['学习；学会；得知'], examples:[{text:'Children learn new words faster with context.', zh:'孩子在语境中学会新词更快。'}], forms:[['过去式','learned / learnt'],['过去分词','learned / learnt'],['现在分词','learning'],['第三人称单数','learns']] },
+  { id:12, lang:'en', word:'beautiful', reading:'/ˈbjuːtɪfl/', pos:['形容词'], posCat:'adj', freq:'COCA 1,215', glosses:['美丽的；漂亮的'], examples:[{text:'Kyoto is beautiful in autumn.', zh:'京都的秋天很美。'}], forms:[['比较级','more beautiful'],['最高级','most beautiful'],['副词','beautifully']] },
+  { id:13, lang:'en', word:'listen', reading:'/ˈlɪsn/', pos:['动词'], posCat:'verb', freq:'COCA 1,860', glosses:['听；倾听'], examples:[{text:'Listen to the dialogue twice before reading it.', zh:'读对话前先听两遍。'}], forms:[['过去式','listened'],['现在分词','listening'],['第三人称单数','listens']] },
+  { id:14, lang:'en', word:'remember', reading:'/rɪˈmembər/', pos:['动词'], posCat:'verb', freq:'COCA 890', glosses:['记得；想起'], examples:[{text:'I remember the grammar rule now.', zh:'我现在记住这条语法了。'}], forms:[['过去式','remembered'],['现在分词','remembering'],['第三人称单数','remembers']] },
+  { id:15, lang:'ja', word:'水', reading:'みず · mizu', pos:['名詞'], posCat:'noun', freq:'JLPT N5', glosses:['水'], examples:[{text:'水を一杯ください。', zh:'请给我一杯水。'}], forms:[['礼貌体','水です'],['过去式','水でした']] },
+  { id:16, lang:'ja', word:'面白い', reading:'おもしろい · omoshiroi', pos:['形容詞'], posCat:'adj', freq:'JLPT N4', glosses:['有趣的；有意思的'], examples:[{text:'この本はとても面白いです。', zh:'这本书非常有意思。'}], forms:[['现在肯定','面白い'],['现在否定','面白くない'],['过去肯定','面白かった'],['副词','面白く']] },
+  { id:17, lang:'ja', word:'食べ物', reading:'たべもの · tabemono', pos:['名詞'], posCat:'noun', freq:'JLPT N5', glosses:['食物；吃的东西'], examples:[{text:'日本の食べ物は美味しいです。', zh:'日本的食物很好吃。'}], forms:[['礼貌体','食べ物です'],['主题形','食べ物は']] },
+  { id:18, lang:'ja', word:'話す', reading:'はなす · hanasu', pos:['動詞'], posCat:'verb', freq:'JLPT N5', glosses:['说话；交谈'], examples:[{text:'毎日日本人と日本語で話します。', zh:'每天和日本人用日语交谈。'}], forms:[['ます形','話します'],['て形','話して'],['た形','話した'],['ない形','話さない'],['可能形','話せる']] },
+  { id:19, lang:'ko', word:'물', reading:'물', pos:['명사'], posCat:'noun', freq:'TOPIK 初级', glosses:['水'], examples:[{text:'물 한 잔 주세요.', zh:'请给我一杯水。'}], forms:[['해요体','물이에요'],['主题形','물은']] },
+  { id:20, lang:'ko', word:'재미있다', reading:'재미있다', pos:['형용사'], posCat:'adj', freq:'TOPIK 初级', glosses:['有趣；有意思'], examples:[{text:'한국 드라마가 재미있어요.', zh:'韩剧很有意思。'}], forms:[['해요体','재미있어요'],['합니다体','재미있습니다'],['过去','재미있었어요'],['반말','재미있어']] },
+  { id:21, lang:'ko', word:'배우다', reading:'배우다', pos:['동사'], posCat:'verb', freq:'TOPIK 初级', glosses:['学习；学会'], examples:[{text:'저는 한국어를 배워요.', zh:'我在学韩语。'}], forms:[['해요体','배워요'],['합니다体','배웁니다'],['过去','배웠어요'],['-고 싶다','배우고 싶어요']] },
+  { id:22, lang:'ko', word:'맛집', reading:'맛집', pos:['명사'], posCat:'noun', freq:'TOPIK 初级', glosses:['美食店；有名的餐馆'], examples:[{text:'이 동네 맛집을 알아요?', zh:'你知道这个街区好吃的店吗？'}], forms:[['해요体','맛집이에요'],['主题形','맛집은']] }
+];
+
+const grammars = [
+  { id:'g1', lang:'en', level:'初级', title:'现在完成时', meaning:'表示过去发生并与现在有联系的动作，强调结果或经历。', structure:'have / has + 过去分词', formation:'主语 + have/has + 动词过去分词', examples:[{text:'He has been to Kyoto twice.', zh:'他去过京都两次。'}], pitfalls:'与明确过去时间（yesterday）连用时改用一般过去时。', tags:['时态','经历'] },
+  { id:'g2', lang:'en', level:'中级', title:'虚拟语气', meaning:'表达与事实相反的假设或愿望。', structure:'If + 过去式, would / could + 动词原形', formation:'If 从句用过去式，主句用 would/could + 动词原形', examples:[{text:'If I were you, I would take the chance.', zh:'如果我是你，我会抓住这个机会。'}], pitfalls:'be 动词一律用 were。', tags:['语气','假设'] },
+  { id:'g3', lang:'ja', level:'初级', title:'て形', meaning:'连接动作、表示状态或请求。', structure:'动词て形 + 补助动词', formation:'按动词类型变化：五段音便、一段去る加て、サ变して、カ变来て', examples:[{text:'朝ご飯を食べて、学校へ行きます。', zh:'吃完早饭后去学校。'}], pitfalls:'一段动词与五段动词的て形规则不同，注意音便。', tags:['动词','连接'] },
+  { id:'g4', lang:'ja', level:'中级', title:'は与が', meaning:'は提示主题，が提示主语或新信息。', structure:'名词 + は / が', formation:'主题用は，新信息与疑问主语用が', examples:[{text:'私は田中です。', zh:'我是田中。'},{text:'誰が来ましたか。', zh:'谁来了？'}], pitfalls:'回答「谁」类问题时，主语用が。', tags:['助词','主题'] },
+  { id:'g5', lang:'ko', level:'中级', title:'은/는 与 이/가', meaning:'은/는 提示主题并隐含对比，이/가 标记主语并引出新信息。', structure:'名词 + 은/는 或 이/가', formation:'有收音用은/이，无收音用는/가', examples:[{text:'저는 학생이에요.', zh:'我是学生。'}], pitfalls:'叙述新信息时用 이/가，接续话题时用 은/는。', tags:['助词','主题'] },
+  { id:'g6', lang:'ko', level:'初级', title:'-고 싶다', meaning:'表达第一人称的愿望。', structure:'动词词干 + 고 싶다', formation:'词干 + 고 싶어요（礼貌体）', examples:[{text:'한국에 가고 싶어요.', zh:'我想去韩国。'}], pitfalls:'第三人称愿望用 -고 싶어하다。', tags:['句型','愿望'] }
+];
+
+const notes = [
+  { id:'n1', targetType:'word', targetId:4, content:'て形 + いる = 正在做：食べている。', lang:'ja' },
+  { id:'n2', targetType:'grammar', targetId:'g4', content:'新信息用が，已知信息用は。', lang:'ja' },
+  { id:'n3', targetType:'word', targetId:1, content:'科研语境常用，指“意外但有价值的发现”。', lang:'en' },
+  { id:'n4', targetType:'grammar', targetId:'g1', content:'经历用法：have been to 与 have been in 要区分。', lang:'en' },
+  { id:'n5', targetType:'word', targetId:10, content:'bath 是名词“洗澡、浴缸”；bathe 是动词“洗澡、浸泡”，注意词性区分。', lang:'en' },
+  { id:'n6', targetType:'word', targetId:16, content:'关西腔里常说 おもろい，意思接近“有意思”。', lang:'ja' }
+];
+
+const state = {
+  lang:'all', pos:'all',
+  currentWordId:4,
+  collected:new Set([2,5,7]),
+  recent:['て形','resilient','공부','は与が'],
+  grammarLang:'all', grammarLevel:'all', grammarQuery:'',
+  drawerGrammarId:null,
+  review:{ done:8, total:31, queue:[], flipped:false, answered:0, good:0, initialized:false }
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const escapeHtml = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const speakerIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L13 18V6L7.6 9.5H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 6.2a8 8 0 0 1 0 11.6"/></svg>';
+
+function todayLine(){
+  const now = new Date();
+  const week = ['周日','周一','周二','周三','周四','周五','周六'];
+  return (now.getMonth()+1) + ' 月 ' + now.getDate() + ' 日 · ' + week[now.getDay()];
+}
+
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function speak(text, lang){
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = LOCALES[lang] || 'en-US';
+      u.rate = 0.92;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      toast('正在朗读「' + text + '」');
+    } else {
+      toast('当前浏览器不支持语音合成（演示降级）');
+    }
+  }catch(err){
+    toast('语音播放失败（演示降级）');
+  }
+}
+
+function routeName(){
+  const name = (location.hash || '#/home').replace(/^#\//,'').split('?')[0];
+  return ['home','word','grammar','review','stats'].includes(name) ? name : 'home';
+}
+
+function navigate(){
+  const name = routeName();
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  const navKey = name === 'word' ? 'home' : name;
+  $$('[data-nav]').forEach(el => el.classList.toggle('active', el.dataset.nav === navKey));
+  if(name === 'word') renderWord();
+  if(name === 'grammar') renderGrammar();
+  if(name === 'review'){ if(!state.review.initialized) initReview(); renderReview(); }
+  if(name === 'stats') renderStats();
+  window.scrollTo(0, 0);
+}
+
+function initReview(){
+  const groups = {
+    en: words.filter(w => w.lang === 'en'),
+    ja: words.filter(w => w.lang === 'ja'),
+    ko: words.filter(w => w.lang === 'ko')
+  };
+  const counts = { en:8, ja:9, ko:6 };
+  const idx = { en:0, ja:0, ko:0 };
+  const order = ['ja','en','ko'];
+  const queue = [];
+  let turn = 0;
+  while(queue.length < 23){
+    const lg = order[turn % 3];
+    if(counts[lg] > 0){
+      const arr = groups[lg];
+      queue.push(arr[idx[lg] % arr.length]);
+      idx[lg]++;
+      counts[lg]--;
+    }
+    turn++;
+  }
+  state.review.queue = queue;
+  state.review.initialized = true;
+  updateHomeDue();
+}
+
+function updateHomeDue(){
+  const due = $('#homeDueCount');
+  if(due) due.textContent = state.review.queue.length;
+  const done = $('#homeDoneCount');
+  if(done) done.textContent = state.review.done;
+}
+
+/* ---------- 首页 ---------- */
+function renderRecent(){
+  const box = $('#recentChips');
+  if(!state.recent.length){
+    box.innerHTML = '<span class="muted">暂无查询记录</span>';
+    return;
+  }
+  box.innerHTML = state.recent.slice(0,6).map(q =>
+    '<button class="chip chip-sm" data-recent="' + escapeHtml(q) + '">' + escapeHtml(q) + '</button>'
+  ).join('');
+}
+
+function renderHomeGrammar(){
+  const picks = [grammars[3], grammars[0], grammars[5]];
+  $('#homeGrammar').innerHTML = picks.map(g =>
+    '<button class="list-row" data-grammar="' + g.id + '">' +
+      '<span class="left"><span class="lang-badge lang-' + g.lang + '">' + LANGS[g.lang] + '</span><span class="title">' + escapeHtml(g.title) + '</span></span>' +
+      '<span class="right"><span class="level-chip">' + g.level + '</span><span class="muted">' + escapeHtml(g.meaning.slice(0,18)) + '…</span></span>' +
+    '</button>'
+  ).join('');
+}
+
+function searchAll(q){
+  const s = q.trim().toLowerCase();
+  const lang = state.lang;
+  const pos = state.pos;
+  const ws = words.filter(w => {
+    if(lang !== 'all' && w.lang !== lang) return false;
+    if(pos !== 'all' && w.posCat !== pos) return false;
+    const hay = [w.word, w.reading, w.glosses.join(' ')].join(' ').toLowerCase();
+    return hay.includes(s);
+  });
+  const gs = grammars.filter(g => {
+    if(lang !== 'all' && g.lang !== lang) return false;
+    const hay = [g.title, g.meaning, g.structure, g.tags.join(' ')].join(' ').toLowerCase();
+    return hay.includes(s);
+  });
+  const ns = notes.filter(n => {
+    if(lang !== 'all' && n.lang !== lang) return false;
+    return n.content.toLowerCase().includes(s);
+  });
+  return { words: ws, grammars: gs, notes: ns };
+}
+
+function renderSearchResults(){
+  const q = $('#globalSearch').value.trim();
+  const wrap = $('#searchResults');
+  const homeDefault = $('#homeDefault');
+  if(!q){
+    wrap.hidden = true;
+    homeDefault.hidden = false;
+    return;
+  }
+  homeDefault.hidden = true;
+  wrap.hidden = false;
+  const res = searchAll(q);
+  const total = res.words.length + res.grammars.length + res.notes.length;
+  let html = '<p class="results-meta">搜索「<b>' + escapeHtml(q) + '</b>」· 共 ' + total + ' 条结果</p>';
+
+  if(!total){
+    html += '<div class="empty-state"><h3>没有找到「' + escapeHtml(q) + '」</h3>' +
+      '<p>原型仅含 22 个示例词条，正式版将导入全量词库。换个示例词试试，支持精确匹配、前缀匹配与全文检索。</p>' +
+      '<div class="chips" style="justify-content:center">' +
+      ['食べる','serendipity','공부','て形'].map(s => '<button class="chip chip-sm" data-suggest="' + s + '">' + s + '</button>').join('') +
+      '</div></div>';
+    wrap.innerHTML = html;
+    return;
+  }
+
+  if(res.words.length){
+    html += '<div class="panel result-group"><div class="result-group-head"><h3>词条</h3><span>' + res.words.length + ' 条</span></div>' +
+      res.words.map(w =>
+        '<button class="result-item" data-word="' + w.id + '">' +
+          '<span class="ri-main"><span class="ri-title">' + escapeHtml(w.word) + '</span><span class="ri-sub">' + escapeHtml(w.reading) + ' · ' + w.pos.join(' / ') + '</span></span>' +
+          '<span class="ri-side"><span class="lang-badge lang-' + w.lang + '">' + LANGS[w.lang] + '</span><span class="ri-gloss">' + escapeHtml(w.glosses[0]) + '</span></span>' +
+        '</button>'
+      ).join('') + '</div>';
+  }
+  if(res.grammars.length){
+    html += '<div class="panel result-group"><div class="result-group-head"><h3>语法点</h3><span>' + res.grammars.length + ' 条</span></div>' +
+      res.grammars.map(g =>
+        '<button class="result-item" data-grammar="' + g.id + '">' +
+          '<span class="ri-main"><span class="ri-title">' + escapeHtml(g.title) + '</span><span class="ri-sub">' + escapeHtml(g.meaning) + '</span></span>' +
+          '<span class="ri-side"><span class="lang-badge lang-' + g.lang + '">' + LANGS[g.lang] + '</span><span class="level-chip">' + g.level + '</span></span>' +
+        '</button>'
+      ).join('') + '</div>';
+  }
+  if(res.notes.length){
+    html += '<div class="panel result-group"><div class="result-group-head"><h3>我的笔记</h3><span>' + res.notes.length + ' 条</span></div>' +
+      res.notes.map(n => {
+        const target = n.targetType === 'word'
+          ? (words.find(w => w.id === n.targetId) || {})
+          : (grammars.find(g => g.id === n.targetId) || {});
+        const label = n.targetType === 'word' ? ('词条 · ' + (target.word || '')) : ('语法 · ' + (target.title || ''));
+        return '<button class="result-item" data-note="' + n.id + '">' +
+          '<span class="ri-main"><span class="ri-title small">' + escapeHtml(n.content) + '</span><span class="ri-sub">' + escapeHtml(label) + '</span></span>' +
+          '<span class="ri-side"><span class="lang-badge lang-' + n.lang + '">' + LANGS[n.lang] + '</span></span>' +
+        '</button>';
+      }).join('') + '</div>';
+  }
+  wrap.innerHTML = html;
+}
+
+function pushRecent(q){
+  const v = q.trim();
+  if(!v) return;
+  state.recent = [v].concat(state.recent.filter(x => x !== v)).slice(0,20);
+  renderRecent();
+}
+
+/* ---------- 词条详情 ---------- */
+function renderWord(){
+  const w = words.find(x => x.id === state.currentWordId) || words[3];
+  const collected = state.collected.has(w.id);
+  const wordNotes = notes.filter(n => n.targetType === 'word' && n.targetId === w.id);
+  const formsTitle = w.lang === 'en' ? '词形变化' : '活用';
+  const formsHtml = w.forms.length
+    ? '<table class="conj-table"><thead><tr><th>形态</th><th>词形</th></tr></thead><tbody>' +
+      w.forms.map(f => '<tr><td>' + escapeHtml(f[0]) + '</td><td class="serif">' + escapeHtml(f[1]) + '</td></tr>').join('') +
+      '</tbody></table>'
+    : '<p class="muted">该词条暂无' + formsTitle + '信息。</p>';
+
+  $('#wordPage').innerHTML =
+    '<button class="back-btn" id="wordBack" aria-label="返回搜索">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>返回搜索</button>' +
+    '<header class="word-head">' +
+      '<div class="pos-row"><span class="lang-badge lang-' + w.lang + '">' + LANGS[w.lang] + '</span><span class="freq-tag">' + escapeHtml(w.freq) + '</span></div>' +
+      '<h1 class="word-title serif">' + escapeHtml(w.word) + '</h1>' +
+      '<p class="word-reading">' + escapeHtml(w.reading) + '</p>' +
+      '<div class="pos-row">' + w.pos.map(p => '<span class="pos-tag">' + escapeHtml(p) + '</span>').join('') + '</div>' +
+      '<div class="word-actions">' +
+        '<button class="btn btn-primary ' + (collected ? 'collected' : '') + '" id="collectBtn">' + (collected ? '已加入生词本' : '加入生词本') + '</button>' +
+        '<button class="icon-btn" data-speak="' + escapeHtml(w.word) + '" data-lang="' + w.lang + '" aria-label="朗读 ' + escapeHtml(w.word) + '">' + speakerIcon + '</button>' +
+      '</div>' +
+    '</header>' +
+    '<div class="word-grid">' +
+      '<article class="word-panel panel"><h2>释义</h2><ol class="sense-list">' +
+        w.glosses.map((g,i) => '<li><span class="sense-no">' + (i+1) + '</span><span><span class="sense-pos">' + w.pos[0] + '</span>' + escapeHtml(g) + '</span></li>').join('') +
+      '</ol></article>' +
+      '<article class="word-panel panel"><h2>例句</h2>' +
+        w.examples.map(ex =>
+          '<div class="example-row"><div class="ex-line"><div><p class="ex-text">' + escapeHtml(ex.text) + '</p><p class="ex-zh">' + escapeHtml(ex.zh) + '</p></div>' +
+          '<button class="icon-btn" data-speak="' + escapeHtml(ex.text) + '" data-lang="' + w.lang + '" aria-label="朗读例句">' + speakerIcon + '</button></div></div>'
+        ).join('') +
+      '</article>' +
+      '<article class="word-panel panel span2"><h2>' + formsTitle + '</h2>' + formsHtml + '</article>' +
+      '<article class="word-panel panel span2"><h2>我的笔记</h2>' +
+        wordNotes.map(n => '<div class="note-item">' + escapeHtml(n.content) + '</div>').join('') +
+        '<textarea class="note-input" id="wordNoteInput" placeholder="写点自己的理解，比如搭配、易错点、场景…" aria-label="词条笔记"></textarea>' +
+        '<div class="save-row"><button class="btn btn-primary" id="saveWordNote">保存笔记</button></div>' +
+      '</article>' +
+    '</div>';
+}
+
+/* ---------- 语法库 ---------- */
+function renderGrammar(){
+  $$('#grammarLangTabs button').forEach(b => b.classList.toggle('active', b.dataset.glang === state.grammarLang));
+  $$('#grammarLevelChips button').forEach(b => b.classList.toggle('active', b.dataset.glevel === state.grammarLevel));
+  const q = state.grammarQuery.trim().toLowerCase();
+  const list = grammars.filter(g => {
+    if(state.grammarLang !== 'all' && g.lang !== state.grammarLang) return false;
+    if(state.grammarLevel !== 'all' && g.level !== state.grammarLevel) return false;
+    if(q && !(g.title + g.meaning + g.structure).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const box = $('#grammarList');
+  if(!list.length){
+    box.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h3>没有匹配的语法点</h3><p>调整筛选条件，或换一个关键词。</p></div>';
+    return;
+  }
+  box.innerHTML = list.map(g => {
+    const hasNote = notes.some(n => n.targetType === 'grammar' && n.targetId === g.id);
+    return '<button class="grammar-card" data-grammar="' + g.id + '">' +
+      '<div class="gc-top"><span class="serif gc-title">' + escapeHtml(g.title) + '</span><span class="right" style="display:flex;gap:6px"><span class="lang-badge lang-' + g.lang + '">' + LANGS[g.lang] + '</span><span class="level-chip">' + g.level + '</span></span></div>' +
+      '<p class="gc-meaning">' + escapeHtml(g.meaning) + '</p>' +
+      '<div class="gc-tags"><span>' + escapeHtml(g.structure) + '</span>' + (hasNote ? '<span>· 已有笔记</span>' : '') + '</div>' +
+    '</button>';
+  }).join('');
+}
+
+function openGrammar(id, navFirst){
+  const g = grammars.find(x => x.id === id);
+  if(!g) return;
+  if(navFirst && routeName() !== 'grammar'){
+    location.hash = '#/grammar';
+  }
+  state.drawerGrammarId = g.id;
+  const gNote = notes.find(n => n.targetType === 'grammar' && n.targetId === g.id);
+  const drawer = $('#grammarDrawer');
+  drawer.innerHTML =
+    '<button class="icon-btn drawer-close" id="drawerClose" aria-label="关闭详情">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>' +
+    '</button>' +
+    '<div class="drawer-meta"><span class="lang-badge lang-' + g.lang + '">' + LANGS[g.lang] + '</span><span class="level-chip">' + g.level + '</span>' + g.tags.map(t => '<span class="level-chip">' + escapeHtml(t) + '</span>').join('') + '</div>' +
+    '<h2>' + escapeHtml(g.title) + '</h2>' +
+    '<div class="drawer-section"><h3>意义</h3><p>' + escapeHtml(g.meaning) + '</p></div>' +
+    '<div class="drawer-section"><h3>接续</h3><p>' + escapeHtml(g.structure) + '</p></div>' +
+    '<div class="drawer-section"><h3>构成</h3><p>' + escapeHtml(g.formation) + '</p></div>' +
+    '<div class="drawer-section"><h3>例句</h3>' + g.examples.map(ex => '<div class="drawer-example">' + escapeHtml(ex.text) + '<div class="zh">' + escapeHtml(ex.zh) + '</div></div>').join('') + '</div>' +
+    '<div class="drawer-section"><h3>易错点</h3><div class="pitfall">' + escapeHtml(g.pitfalls) + '</div></div>' +
+    '<div class="drawer-section"><h3>我的笔记</h3>' +
+      '<textarea class="note-input" id="drawerNoteInput" placeholder="写点自己的理解…" aria-label="语法笔记">' + escapeHtml(gNote ? gNote.content : '') + '</textarea>' +
+      '<div class="save-row"><button class="btn btn-primary" id="saveDrawerNote">保存笔记</button></div>' +
+    '</div>';
+  $('#drawerMask').hidden = false;
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden','false');
+  document.body.classList.add('drawer-open');
+}
+
+function closeDrawer(){
+  const drawer = $('#grammarDrawer');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden','true');
+  $('#drawerMask').hidden = true;
+  document.body.classList.remove('drawer-open');
+  state.drawerGrammarId = null;
+}
+
+/* ---------- 复习 ---------- */
+function buildReviewCard(){
+  const w = state.review.queue[0];
+  if(!w){
+    $('#deck').innerHTML = '';
+    return;
+  }
+  const ex = w.examples[0];
+  $('#deck').innerHTML =
+    '<div class="review-card' + (state.review.flipped ? ' flipped' : '') + '" id="reviewCard" tabindex="0" role="button" aria-label="翻转复习卡片">' +
+      '<div class="review-inner">' +
+        '<div class="review-face front">' +
+          '<span class="lang-badge lang-' + w.lang + '">' + LANGS[w.lang] + '</span>' +
+          '<h2>' + escapeHtml(w.word) + '</h2>' +
+          '<p class="reading">' + escapeHtml(w.reading) + '</p>' +
+          '<span class="flip-hint-inner">点击翻转</span>' +
+        '</div>' +
+        '<div class="review-face back">' +
+          '<span class="lang-badge lang-' + w.lang + '">' + LANGS[w.lang] + ' · ' + w.pos.join(' / ') + '</span>' +
+          '<ul class="back-glosses">' + w.glosses.map(g => '<li>' + escapeHtml(g) + '</li>').join('') + '</ul>' +
+          '<div class="back-example"><div class="orig">' + escapeHtml(ex.text) + '</div><div class="zh">' + escapeHtml(ex.zh) + '</div></div>' +
+          '<div class="back-example"><div class="orig">' + escapeHtml(w.forms.length ? w.forms.map(f => f[1]).join(' · ') : w.reading) + '</div><div class="zh">重点形态速览</div></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderReview(){
+  const r = state.review;
+  $('#reviewDone').textContent = r.done;
+  $('#reviewTotal').textContent = r.total;
+  $('#progressFill').style.width = Math.min(100, Math.round(r.done / r.total * 100)) + '%';
+
+  const counts = { en:0, ja:0, ko:0 };
+  r.queue.forEach(w => counts[w.lang]++);
+  $('#langQueues').innerHTML = ['en','ja','ko'].map(lg =>
+    '<div class="queue-row">' +
+      '<span class="lang-name"><i class="dot dot-' + lg + '"></i>' + LANGS[lg] + '</span>' +
+      '<span>' + (counts[lg] > 0
+        ? '<b>' + counts[lg] + '</b><span class="muted"> 张</span>'
+        : '<span class="muted">已完成</span>') + '</span>' +
+    '</div>'
+  ).join('');
+
+  const hasCards = r.queue.length > 0;
+  $('#donePanel').hidden = hasCards;
+  $('#ratingBar').hidden = !hasCards || !r.flipped;
+  $('#flipHint').hidden = !hasCards;
+  $('#flipHint').textContent = r.flipped ? '评分后自动进入下一张 · 快捷键 1 / 2 / 3 / 4' : '点击卡片或按空格翻转';
+  buildReviewCard();
+  if(!hasCards){
+    const acc = r.answered ? Math.round(r.good / r.answered * 100) : 100;
+    $('#donePanel').innerHTML =
+      '<h2>今日复习完成</h2>' +
+      '<p>本次完成 ' + r.answered + ' 张 · 评分大于等于「一般」的比例 ' + acc + '%</p>' +
+      '<a class="btn btn-ghost" href="#/stats">去看看统计</a>';
+  }
+  updateHomeDue();
+}
+
+function toggleFlip(){
+  const r = state.review;
+  if(!r.queue.length) return;
+  r.flipped = !r.flipped;
+  const card = $('#reviewCard');
+  if(card) card.classList.toggle('flipped', r.flipped);
+  $('#ratingBar').hidden = !r.flipped;
+  $('#flipHint').textContent = r.flipped ? '评分后自动进入下一张 · 快捷键 1 / 2 / 3 / 4' : '点击卡片或按空格翻转';
+}
+
+function rate(n){
+  const r = state.review;
+  if(!r.flipped || !r.queue.length) return;
+  const card = r.queue.shift();
+  r.done += 1;
+  r.answered += 1;
+  if(n >= 3) r.good += 1;
+  r.flipped = false;
+  const next = { 1:'10 分钟后', 2:'1 天后', 3:'3 天后', 4:'7 天后' }[n];
+  const label = { 1:'忘记', 2:'困难', 3:'一般', 4:'容易' }[n];
+  toast('已记录「' + label + '」· ' + (card.lang === 'ja' ? '「' + card.word + '」' : card.word) + ' 下次 ' + next);
+  renderReview();
+}
+
+/* ---------- 统计 ---------- */
+function renderStats(){
+  const r = state.review;
+  const cards = [
+    { label:'连续学习', value:'12', sub:'天 · 本周已学 5 天' },
+    { label:'累计生词', value:'22', sub:'英语 8 · 日语 7 · 韩语 7' },
+    { label:'累计复习', value:'4,268', sub:'张 · 评分记录完整' },
+    { label:'今日复习', value:String(r.done), sub:'张 · 待复习 ' + r.queue.length }
+  ];
+  $('#statGrid').innerHTML = cards.map(c =>
+    '<div class="stat-card"><div class="label">' + c.label + '</div><div class="value">' + c.value + '</div><div class="sub">' + c.sub + '</div></div>'
+  ).join('');
+
+  const last7 = [18,24,31,12,27,35,23].map(v => v <= 12 ? 1 : v <= 24 ? 2 : v <= 31 ? 3 : 4);
+  let cells = '';
+  for(let i = 0; i < 182; i++){
+    let lvl;
+    if(i >= 175){
+      lvl = last7[i - 175];
+    } else {
+      const v = (i * 13 + 7) % 11;
+      lvl = v < 3 ? 0 : v < 5 ? 1 : v < 7 ? 2 : v < 9 ? 3 : 4;
+    }
+    cells += '<i class="cell l' + lvl + '" title="热力等级 ' + lvl + '"></i>';
+  }
+  $('#heatmap').innerHTML = cells;
+
+  const dist = [
+    { name:'英语', count:8, pct:100, cls:'fill-en' },
+    { name:'日语', count:7, pct:88, cls:'fill-ja' },
+    { name:'韩语', count:7, pct:88, cls:'fill-ko' }
+  ];
+  $('#distBars').innerHTML = dist.map(d =>
+    '<div class="dist-row"><div class="dist-head"><span>' + d.name + '</span><b>' + d.count + ' 词</b></div>' +
+    '<div class="dist-track"><div class="dist-fill ' + d.cls + '" style="width:' + d.pct + '%"></div></div></div>'
+  ).join('');
+
+  const days = [
+    { label:'6 天前', v:18 },{ label:'5 天前', v:24 },{ label:'4 天前', v:31 },
+    { label:'3 天前', v:12 },{ label:'2 天前', v:27 },{ label:'昨天', v:35 },{ label:'今天', v:23 }
+  ];
+  const max = 35;
+  $('#dailyBars').innerHTML = days.map(d =>
+    '<div class="bar-col"><div class="bar-track"><div class="bar" style="height:' + Math.round(d.v / max * 100) + '%"></div></div><span class="bar-label">' + d.label + '</span></div>'
+  ).join('');
+}
+
+/* ---------- 事件 ---------- */
+function attachEvents(){
+  $('#todayLine').textContent = todayLine();
+
+  $('#globalSearch').addEventListener('input', renderSearchResults);
+  $('#globalSearch').addEventListener('keydown', e => {
+    if(e.key === 'Enter'){
+      const q = $('#globalSearch').value.trim();
+      if(q){ pushRecent(q); renderSearchResults(); }
+    }
+    if(e.key === 'Escape'){
+      $('#globalSearch').value = '';
+      renderSearchResults();
+      $('#globalSearch').blur();
+    }
+  });
+
+  $('#langChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-lang]');
+    if(!btn) return;
+    state.lang = btn.dataset.lang;
+    Array.from(btn.parentElement.children).forEach(b => b.classList.toggle('active', b === btn));
+    if($('#globalSearch').value.trim()) renderSearchResults();
+  });
+
+  $('#posChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pos]');
+    if(!btn) return;
+    state.pos = btn.dataset.pos;
+    Array.from(btn.parentElement.children).forEach(b => b.classList.toggle('active', b === btn));
+    if($('#globalSearch').value.trim()) renderSearchResults();
+  });
+
+  $('#recentChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-recent]');
+    if(!btn) return;
+    $('#globalSearch').value = btn.dataset.recent;
+    renderSearchResults();
+    $('#globalSearch').focus();
+  });
+
+  $('#homeGrammar').addEventListener('click', e => {
+    const btn = e.target.closest('[data-grammar]');
+    if(btn) openGrammar(btn.dataset.grammar, true);
+  });
+
+  $('#searchResults').addEventListener('click', e => {
+    const suggest = e.target.closest('[data-suggest]');
+    if(suggest){
+      $('#globalSearch').value = suggest.dataset.suggest;
+      renderSearchResults();
+      return;
+    }
+    const wordBtn = e.target.closest('[data-word]');
+    if(wordBtn){ openWord(Number(wordBtn.dataset.word)); return; }
+    const gBtn = e.target.closest('[data-grammar]');
+    if(gBtn){ openGrammar(gBtn.dataset.grammar, true); return; }
+    const noteBtn = e.target.closest('[data-note]');
+    if(noteBtn){
+      const note = notes.find(n => n.id === noteBtn.dataset.note);
+      if(!note) return;
+      if(note.targetType === 'word') openWord(note.targetId);
+      else openGrammar(note.targetId, true);
+    }
+  });
+
+  $('#grammarLangTabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-glang]');
+    if(!btn) return;
+    state.grammarLang = btn.dataset.glang;
+    renderGrammar();
+  });
+
+  $('#grammarLevelChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-glevel]');
+    if(!btn) return;
+    state.grammarLevel = btn.dataset.glevel;
+    renderGrammar();
+  });
+
+  $('#grammarSearch').addEventListener('input', e => {
+    state.grammarQuery = e.target.value;
+    renderGrammar();
+  });
+
+  $('#grammarList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-grammar]');
+    if(btn) openGrammar(btn.dataset.grammar, false);
+  });
+
+  $('#drawerMask').addEventListener('click', closeDrawer);
+  $('#grammarDrawer').addEventListener('click', e => {
+    if(e.target.closest('#drawerClose')) closeDrawer();
+  });
+
+  $('#deck').addEventListener('click', e => {
+    if(e.target.closest('#reviewCard')) toggleFlip();
+  });
+
+  $('#ratingBar').addEventListener('click', e => {
+    const btn = e.target.closest('[data-rate]');
+    if(btn) rate(Number(btn.dataset.rate));
+  });
+
+  document.addEventListener('click', e => {
+    const speakBtn = e.target.closest('[data-speak]');
+    if(speakBtn){ speak(speakBtn.dataset.speak, speakBtn.dataset.lang); return; }
+
+    const collectBtn = e.target.closest('#collectBtn');
+    if(collectBtn){
+      const w = words.find(x => x.id === state.currentWordId);
+      if(!w) return;
+      if(state.collected.has(w.id)){
+        state.collected.delete(w.id);
+        toast('已将「' + w.word + '」移出生词本');
+      } else {
+        state.collected.add(w.id);
+        toast('已加入生词本，复习卡片同步创建');
+      }
+      renderWord();
+      return;
+    }
+
+    const backBtn = e.target.closest('#wordBack');
+    if(backBtn){ location.hash = '#/home'; return; }
+
+    const saveWord = e.target.closest('#saveWordNote');
+    if(saveWord){
+      const input = $('#wordNoteInput');
+      const content = input.value.trim();
+      if(!content){ toast('笔记内容为空'); return; }
+      const w = words.find(x => x.id === state.currentWordId);
+      const existing = notes.find(n => n.targetType === 'word' && n.targetId === w.id);
+      if(existing) existing.content = content;
+      else notes.push({ id:'n' + (notes.length + 1), targetType:'word', targetId:w.id, content:content, lang:w.lang });
+      renderWord();
+      toast('笔记已保存');
+      return;
+    }
+
+    const saveDrawer = e.target.closest('#saveDrawerNote');
+    if(saveDrawer){
+      const gid = state.drawerGrammarId;
+      const g = grammars.find(x => x.id === gid);
+      const input = $('#drawerNoteInput');
+      if(!g || !input) return;
+      const content = input.value.trim();
+      if(!content){ toast('笔记内容为空'); return; }
+      const existing = notes.find(n => n.targetType === 'grammar' && n.targetId === g.id);
+      if(existing) existing.content = content;
+      else notes.push({ id:'n' + (notes.length + 1), targetType:'grammar', targetId:g.id, content:content, lang:g.lang });
+      toast('笔记已保存');
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      if($('#grammarDrawer').classList.contains('open')){ closeDrawer(); return; }
+    }
+    if(e.key === '/' && !e.target.closest('input, textarea')){
+      e.preventDefault();
+      if(routeName() !== 'home') location.hash = '#/home';
+      setTimeout(() => $('#globalSearch').focus(), 40);
+      return;
+    }
+    if(routeName() !== 'review') return;
+    if(e.target.closest('input, textarea, button, a')) return;
+    if(e.code === 'Space'){
+      e.preventDefault();
+      toggleFlip();
+      return;
+    }
+    if(['1','2','3','4'].includes(e.key) && state.review.flipped){
+      e.preventDefault();
+      rate(Number(e.key));
+    }
+  });
+
+  window.addEventListener('hashchange', navigate);
+}
+
+function openWord(id){
+  state.currentWordId = id;
+  if(routeName() === 'word') renderWord();
+  else location.hash = '#/word';
+  window.scrollTo(0, 0);
+}
+
+(function init(){
+  initReview();
+  renderRecent();
+  renderHomeGrammar();
+  renderWord();
+  renderGrammar();
+  renderStats();
+  attachEvents();
+  navigate();
+})();
+</script>
+</body>
+</html>

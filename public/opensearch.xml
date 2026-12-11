@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>语笺</ShortName>
+  <Description>语笺 LinguaNote：查英语、日语、韩语</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Url type="text/html" template="https://linguanote.pages.dev/search?q={searchTerms}" />
+</OpenSearchDescription>

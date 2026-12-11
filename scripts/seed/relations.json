@@ -1,0 +1,21 @@
+[
+  {"lang":"en","from":"bath","to":"bathe","type":"confusable","note":"bath 是名词“洗澡、浴缸”；bathe 是动词“洗澡、浸泡”。"},
+  {"lang":"en","from":"learn","to":"study","type":"synonym","note":"learn 强调学会的结果，study 强调学习的过程。"},
+  {"lang":"en","from":"listen","to":"hear","type":"confusable","note":"listen 表示有意识地听，hear 表示听见。"},
+  {"lang":"en","from":"remember","to":"forget","type":"antonym","note":""},
+  {"lang":"en","from":"beautiful","to":"pretty","type":"synonym","note":"pretty 更口语、程度更轻。"},
+  {"lang":"en","from":"resilient","to":"tough","type":"synonym","note":"tough 更口语，resilient 更正式。"},
+  {"lang":"ja","from":"食べる","to":"飲む","type":"confusable","note":"食べる用于固体食物，飲む用于液体。"},
+  {"lang":"ja","from":"勉強","to":"学習","type":"synonym","note":"勉強偏日常用功，学習偏系统性学习。"},
+  {"lang":"ja","from":"面白い","to":"楽しい","type":"synonym","note":"面白い偏内容有趣，楽しい偏体验愉快。"},
+  {"lang":"ja","from":"大きい","to":"小さい","type":"antonym","note":""},
+  {"lang":"ja","from":"高い","to":"安い","type":"antonym","note":"表示价格时成对使用。"},
+  {"lang":"ja","from":"行く","to":"来る","type":"antonym","note":"以说话人为参照，方向相反。"},
+  {"lang":"ja","from":"見る","to":"聞く","type":"confusable","note":"見る是看，聞く是听。"},
+  {"lang":"ko","from":"공부","to":"배우다","type":"synonym","note":"공부 是名词“学习”，배우다 是动词“学会”。"},
+  {"lang":"ko","from":"좋다","to":"싫다","type":"antonym","note":""},
+  {"lang":"ko","from":"크다","to":"작다","type":"antonym","note":""},
+  {"lang":"ko","from":"많다","to":"적다","type":"antonym","note":""},
+  {"lang":"ko","from":"가다","to":"오다","type":"antonym","note":"以说话人为参照，方向相反。"},
+  {"lang":"ko","from":"먹다","to":"마시다","type":"confusable","note":"먹다 用于固体食物，마시다 用于饮品。"}
+]

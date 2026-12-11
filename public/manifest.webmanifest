@@ -1,0 +1,43 @@
+{
+  "name": "语笺 LinguaNote",
+  "short_name": "语笺",
+  "description": "个人使用的英语、日语、韩语学习与查阅网站",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F1",
+  "theme_color": "#2F6B52",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "查词", "url": "/" },
+    { "name": "生词本", "url": "/wordbook" },
+    { "name": "复习", "url": "/review" },
+    { "name": "AI 口语", "url": "/ai" }
+  ]
+}
